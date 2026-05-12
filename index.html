@@ -1,0 +1,918 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@600;700&family=Orbitron:wght@700;900&display=swap');
+
+  .alita-root {
+    background: #1a1a1a;
+    min-height: 600px;
+    padding: 0;
+    font-family: 'Share Tech Mono', monospace;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .scanlines {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.18) 2px,
+      rgba(0,0,0,0.18) 4px
+    );
+    pointer-events: none;
+    z-index: 100;
+  }
+
+  .bg-texture {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background:
+      radial-gradient(ellipse at 20% 30%, rgba(61,176,208,0.04) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 70%, rgba(218,190,46,0.05) 0%, transparent 50%),
+      linear-gradient(135deg, #1a1a1a 0%, #222222 40%, #1c1c1c 70%, #181818 100%);
+    z-index: 0;
+  }
+
+  .rivet-bg {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image:
+      radial-gradient(circle, #3a3a3a 1.5px, transparent 1.5px),
+      radial-gradient(circle, #2a2a2a 1px, transparent 1px);
+    background-size: 40px 40px, 20px 20px;
+    background-position: 0 0, 10px 10px;
+    opacity: 0.4;
+    z-index: 1;
+  }
+
+  .deco-bg {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .motorball-icon {
+    position: absolute;
+    font-size: 120px;
+    opacity: 0.04;
+    color: #dabe2e;
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 900;
+    top: -20px;
+    right: -10px;
+    line-height: 1;
+    filter: blur(0.5px);
+  }
+
+  .skull-icon {
+    position: absolute;
+    font-size: 90px;
+    opacity: 0.035;
+    color: #3db0d0;
+    bottom: 10px;
+    left: -5px;
+    line-height: 1;
+    font-family: 'Orbitron', sans-serif;
+  }
+
+  .circuit-lines {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  .inner-content {
+    position: relative;
+    z-index: 10;
+    padding: 24px 20px 28px;
+  }
+
+  .terminal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+
+  .sys-id {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: #3db0d0;
+    letter-spacing: 2px;
+    line-height: 1.6;
+    opacity: 0.8;
+  }
+
+  .main-title-wrap {
+    text-align: center;
+    margin-bottom: 20px;
+    padding: 10px 0 6px;
+    border-top: 1px solid rgba(218,190,46,0.3);
+    border-bottom: 1px solid rgba(218,190,46,0.2);
+    position: relative;
+  }
+
+  .main-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 22px;
+    font-weight: 900;
+    color: #dabe2e;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin: 0;
+    line-height: 1.1;
+    text-shadow: 0 0 20px rgba(218,190,46,0.3);
+  }
+
+  .main-title.glitch {
+    animation: glitch 0.15s linear;
+  }
+
+  @keyframes glitch {
+    0% { transform: translateX(0); color: #dabe2e; }
+    20% { transform: translateX(-3px); color: #3db0d0; clip-path: inset(20% 0 30% 0); }
+    40% { transform: translateX(3px); color: #ff3a3a; clip-path: inset(60% 0 5% 0); }
+    60% { transform: translateX(-2px); color: #dabe2e; clip-path: inset(40% 0 50% 0); }
+    80% { transform: translateX(1px); color: #dabe2e; }
+    100% { transform: translateX(0); color: #dabe2e; }
+  }
+
+  .subtitle {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: #696969;
+    letter-spacing: 3px;
+    margin-top: 4px;
+  }
+
+  .corner-deco {
+    position: absolute;
+    width: 12px; height: 12px;
+    border-color: #dabe2e;
+    border-style: solid;
+    opacity: 0.6;
+  }
+  .corner-deco.tl { top: 0; left: 0; border-width: 2px 0 0 2px; }
+  .corner-deco.tr { top: 0; right: 0; border-width: 2px 2px 0 0; }
+  .corner-deco.bl { bottom: 0; left: 0; border-width: 0 0 2px 2px; }
+  .corner-deco.br { bottom: 0; right: 0; border-width: 0 2px 2px 0; }
+
+  .panel-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+
+  @media (max-width: 520px) {
+    .panel-container { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    background: linear-gradient(145deg, #252525 0%, #1e1e1e 60%, #202020 100%);
+    border: 1px solid rgba(105,105,105,0.5);
+    padding: 14px 16px;
+    position: relative;
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+  }
+
+  .panel::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(61,176,208,0.6), transparent);
+  }
+
+  .panel-label {
+    font-size: 9px;
+    color: #3db0d0;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .panel-label::before {
+    content: '';
+    display: inline-block;
+    width: 6px; height: 6px;
+    background: #3db0d0;
+    clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+  }
+
+  .input-wrap {
+    position: relative;
+  }
+
+  .points-input {
+    width: 100%;
+    background: #111;
+    border: 1px solid rgba(61,176,208,0.4);
+    border-top: 2px solid rgba(61,176,208,0.7);
+    color: #3db0d0;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 28px;
+    font-weight: 700;
+    padding: 10px 12px 10px 12px;
+    outline: none;
+    box-sizing: border-box;
+    letter-spacing: 2px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -moz-appearance: textfield;
+  }
+
+  .points-input::-webkit-outer-spin-button,
+  .points-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+  .points-input:focus {
+    border-color: rgba(61,176,208,0.9);
+    box-shadow: inset 0 0 12px rgba(61,176,208,0.08), 0 0 8px rgba(61,176,208,0.15);
+  }
+
+  .input-suffix {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 11px;
+    color: #555;
+    letter-spacing: 1px;
+  }
+
+  .range-info {
+    font-size: 9px;
+    color: #555;
+    margin-top: 5px;
+    letter-spacing: 1px;
+  }
+
+  .quick-btns {
+    display: flex;
+    gap: 5px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+
+  .qbtn {
+    background: #1a1a1a;
+    border: 1px solid rgba(105,105,105,0.4);
+    color: #888;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    padding: 4px 7px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: all 0.15s;
+    clip-path: polygon(0 0, calc(100% - 4px) 0, 100% 4px, 100% 100%, 4px 100%, 0 calc(100% - 4px));
+  }
+
+  .qbtn:hover {
+    background: rgba(218,190,46,0.1);
+    border-color: rgba(218,190,46,0.5);
+    color: #dabe2e;
+  }
+
+  .formula-panel {
+    font-size: 9px;
+    color: #555;
+    letter-spacing: 0.5px;
+    line-height: 1.8;
+  }
+
+  .formula-panel .f-line {
+    color: #696969;
+  }
+
+  .formula-panel .f-highlight {
+    color: #dabe2e;
+    opacity: 0.8;
+  }
+
+  .formula-panel .f-threshold {
+    color: #3db0d0;
+    opacity: 0.7;
+  }
+
+  .calc-btn-wrap {
+    margin-bottom: 14px;
+  }
+
+  .calc-btn {
+    width: 100%;
+    background: linear-gradient(135deg, #2a2200 0%, #1f1a00 50%, #2a2200 100%);
+    border: 2px solid #dabe2e;
+    border-top: 3px solid #f0d040;
+    color: #dabe2e;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    padding: 15px 20px;
+    cursor: pointer;
+    position: relative;
+    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+    transition: all 0.15s ease;
+    text-shadow: 0 0 10px rgba(218,190,46,0.4);
+  }
+
+  .calc-btn:hover {
+    background: linear-gradient(135deg, #3d3200 0%, #2d2500 50%, #3d3200 100%);
+    border-color: #f0d040;
+    color: #f0d040;
+    text-shadow: 0 0 20px rgba(240,208,64,0.6);
+    box-shadow: 0 0 20px rgba(218,190,46,0.2), inset 0 0 20px rgba(218,190,46,0.05);
+  }
+
+  .calc-btn:active {
+    transform: scale(0.98);
+  }
+
+  .calc-btn::before {
+    content: '';
+    position: absolute;
+    top: 2px; left: 2px; right: 2px; bottom: 2px;
+    border: 1px solid rgba(218,190,46,0.2);
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+    pointer-events: none;
+  }
+
+  .btn-rivets {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+  }
+
+  .rivet {
+    position: absolute;
+    width: 5px; height: 5px;
+    background: radial-gradient(circle, #c8a800 0%, #8a7300 100%);
+    border-radius: 50%;
+    border: 1px solid rgba(0,0,0,0.5);
+  }
+
+  .result-panel {
+    background: linear-gradient(145deg, #0d1a1a 0%, #0a1515 60%, #0d1a1a 100%);
+    border: 1px solid rgba(61,176,208,0.3);
+    border-top: 2px solid rgba(61,176,208,0.6);
+    padding: 18px 20px;
+    position: relative;
+    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+    min-height: 130px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    margin-bottom: 14px;
+  }
+
+  .result-panel::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(61,176,208,0.4), transparent);
+  }
+
+  .result-idle {
+    text-align: center;
+    color: #333;
+    font-size: 11px;
+    letter-spacing: 2px;
+    line-height: 2;
+  }
+
+  .result-idle .idle-icon {
+    font-size: 32px;
+    margin-bottom: 8px;
+    display: block;
+    opacity: 0.3;
+  }
+
+  .result-data {
+    display: none;
+  }
+
+  .result-data.visible {
+    display: block;
+  }
+
+  .result-idle.hidden {
+    display: none;
+  }
+
+  .data-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    border-bottom: 1px solid rgba(61,176,208,0.1);
+    padding-bottom: 8px;
+  }
+
+  .data-label {
+    font-size: 9px;
+    color: #555;
+    letter-spacing: 2px;
+  }
+
+  .data-value {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 36px;
+    font-weight: 900;
+    color: #3db0d0;
+    letter-spacing: 2px;
+    line-height: 1;
+  }
+
+  .data-value.loading {
+    animation: dataLoad 0.8s steps(1) forwards;
+  }
+
+  @keyframes dataLoad {
+    0%  { content: ''; opacity: 0.2; }
+    15% { color: #696969; }
+    30% { color: #3db0d0; opacity: 0.5; }
+    45% { color: #dabe2e; opacity: 0.8; }
+    60% { color: #3db0d0; opacity: 0.6; }
+    80% { opacity: 0.9; }
+    100%{ opacity: 1; }
+  }
+
+  .points-readout {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    color: #555;
+    letter-spacing: 2px;
+  }
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    margin-top: 6px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+    position: relative;
+  }
+
+  .status-badge.apt {
+    background: rgba(0, 80, 30, 0.4);
+    border: 1px solid rgba(0,200,80,0.5);
+    color: #00e05a;
+    text-shadow: 0 0 10px rgba(0,200,80,0.4);
+  }
+
+  .status-badge.scrap {
+    background: rgba(100, 10, 10, 0.5);
+    border: 1px solid rgba(220,40,40,0.5);
+    color: #ff4444;
+    text-shadow: 0 0 10px rgba(220,40,40,0.4);
+  }
+
+  .status-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+
+  .status-dot.apt { background: #00e05a; box-shadow: 0 0 6px #00e05a; }
+  .status-dot.scrap { background: #ff4444; box-shadow: 0 0 6px #ff4444; }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .bottom-strip {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid rgba(105,105,105,0.2);
+    padding-top: 10px;
+  }
+
+  .sys-log {
+    font-size: 8px;
+    color: #444;
+    letter-spacing: 1.5px;
+    line-height: 1.8;
+  }
+
+  .ver-badge {
+    font-size: 8px;
+    color: rgba(218,190,46,0.4);
+    letter-spacing: 2px;
+    border: 1px solid rgba(218,190,46,0.2);
+    padding: 2px 6px;
+    clip-path: polygon(0 0, calc(100% - 5px) 0, 100% 5px, 100% 100%, 5px 100%, 0 calc(100% - 5px));
+  }
+
+  .progress-bar-wrap {
+    margin-top: 8px;
+  }
+
+  .progress-label {
+    font-size: 9px;
+    color: #555;
+    letter-spacing: 2px;
+    margin-bottom: 4px;
+  }
+
+  .progress-track {
+    height: 6px;
+    background: #111;
+    border: 1px solid #333;
+    position: relative;
+    clip-path: polygon(0 0, calc(100% - 4px) 0, 100% 4px, 100% 100%, 4px 100%, 0 calc(100% - 4px));
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #1a3a00, #4aaa00);
+    transition: width 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+    width: 0%;
+    position: relative;
+  }
+
+  .progress-fill::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 0; bottom: 0;
+    width: 3px;
+    background: #7aff00;
+    box-shadow: 0 0 6px #7aff00;
+  }
+
+  .progress-fill.danger {
+    background: linear-gradient(90deg, #3a0000, #aa2000);
+  }
+
+  .progress-fill.danger::after {
+    background: #ff4444;
+    box-shadow: 0 0 6px #ff4444;
+  }
+
+  .loading-overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(10,20,20,0.85);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.1s;
+  }
+
+  .loading-overlay.active {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .load-bar-container {
+    width: 70%;
+    margin-top: 12px;
+  }
+
+  .load-bar-track {
+    height: 3px;
+    background: #1a2a2a;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .load-bar-fill {
+    height: 100%;
+    background: #3db0d0;
+    width: 0%;
+    transition: width 0.05s linear;
+  }
+
+  .load-text {
+    font-size: 10px;
+    color: #3db0d0;
+    letter-spacing: 3px;
+    margin-bottom: 8px;
+    animation: loadBlink 0.5s step-start infinite;
+  }
+
+  @keyframes loadBlink {
+    50% { opacity: 0.3; }
+  }
+</style>
+
+<div class="alita-root">
+  <div class="bg-texture"></div>
+  <div class="rivet-bg"></div>
+  <div class="deco-bg">
+    <div class="motorball-icon">⚙</div>
+    <div class="skull-icon">◈</div>
+    <svg class="circuit-lines" viewBox="0 0 680 600" preserveAspectRatio="none">
+      <g stroke="rgba(61,176,208,0.06)" stroke-width="1" fill="none">
+        <polyline points="0,80 40,80 60,60 200,60"/>
+        <polyline points="680,200 640,200 620,180 500,180"/>
+        <polyline points="0,400 30,400 50,420 150,420"/>
+        <polyline points="680,500 650,500 630,480 550,480"/>
+        <line x1="100" y1="0" x2="100" y2="600"/>
+        <line x1="580" y1="0" x2="580" y2="600"/>
+        <circle cx="100" cy="80" r="3" fill="rgba(61,176,208,0.1)" stroke="none"/>
+        <circle cx="580" cy="200" r="3" fill="rgba(61,176,208,0.1)" stroke="none"/>
+        <circle cx="100" cy="420" r="3" fill="rgba(218,190,46,0.1)" stroke="none"/>
+        <circle cx="580" cy="480" r="3" fill="rgba(218,190,46,0.1)" stroke="none"/>
+      </g>
+      <g stroke="rgba(218,190,46,0.04)" stroke-width="1" fill="none">
+        <polyline points="300,0 300,30 320,50 340,50"/>
+        <polyline points="380,600 380,570 360,550 340,550"/>
+      </g>
+    </svg>
+  </div>
+  <div class="scanlines"></div>
+
+  <div class="inner-content">
+    <div class="terminal-header">
+      <div class="sys-id">
+        IDO-MEDLAB // SYS-7743<br>
+        TERMINAL: EDU-EVAL-MODULE<br>
+        ESTADO: <span style="color:#00cc55">EN LÍNEA</span>
+      </div>
+      <div class="sys-id" style="text-align:right">
+        PROTOCOLO: GRADING_V2<br>
+        ESCALA: CHILENA/1.0-7.0<br>
+        FECHA: <span id="sysDate"></span>
+      </div>
+    </div>
+
+    <div class="main-title-wrap" style="position:relative">
+      <div class="corner-deco tl"></div>
+      <div class="corner-deco tr"></div>
+      <div class="corner-deco bl"></div>
+      <div class="corner-deco br"></div>
+      <h1 class="main-title" id="mainTitle">CALCULADORA BERSERKER</h1>
+      <div class="subtitle">// IRON CITY ACADEMIC EVALUATOR // v.ALITA //</div>
+    </div>
+
+    <div class="panel-container">
+      <div class="panel" style="position:relative">
+        <div class="panel-label">ENTRADA DE DATOS — PUNTOS</div>
+        <div class="input-wrap">
+          <input
+            class="points-input"
+            type="number"
+            id="pointsInput"
+            min="0" max="100"
+            placeholder="000"
+            autocomplete="off"
+          />
+          <span class="input-suffix">/ 100</span>
+        </div>
+        <div class="range-info">RANGO ACEPTADO: 0 — 100 PUNTOS</div>
+        <div class="quick-btns">
+          <button class="qbtn" onclick="setPoints(0)">0</button>
+          <button class="qbtn" onclick="setPoints(30)">30</button>
+          <button class="qbtn" onclick="setPoints(50)">50</button>
+          <button class="qbtn" onclick="setPoints(60)">60</button>
+          <button class="qbtn" onclick="setPoints(75)">75</button>
+          <button class="qbtn" onclick="setPoints(90)">90</button>
+          <button class="qbtn" onclick="setPoints(100)">100</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-label">PROTOCOLO DE CÁLCULO</div>
+        <div class="formula-panel">
+          <div class="f-line">// ALGORITMO ESTÁNDAR //</div>
+          <div style="height:6px"></div>
+          <div class="f-line">SI <span class="f-threshold">puntos &lt; 60</span>:</div>
+          <div style="padding-left:12px;color:#888">nota = <span class="f-highlight">1.0 + (p/60) × 3.0</span></div>
+          <div style="height:5px"></div>
+          <div class="f-line">SI <span class="f-threshold">puntos ≥ 60</span>:</div>
+          <div style="padding-left:12px;color:#888">nota = <span class="f-highlight">4.0 + ((p-60)/40) × 3.0</span></div>
+          <div style="height:6px"></div>
+          <div class="f-line">UMBRAL DE APROBACIÓN: <span class="f-threshold">60 PTS / NOTA 4.0</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="calc-btn-wrap">
+      <button class="calc-btn" onclick="calculate()" id="calcBtn">
+        <div class="btn-rivets">
+          <div class="rivet" style="top:6px;left:8px"></div>
+          <div class="rivet" style="top:6px;right:8px"></div>
+          <div class="rivet" style="bottom:6px;left:8px"></div>
+          <div class="rivet" style="bottom:6px;right:8px"></div>
+        </div>
+        ⚡ EJECUTAR DIAGNÓSTICO ⚡
+      </button>
+    </div>
+
+    <div class="result-panel" id="resultPanel" style="position:relative">
+      <div class="loading-overlay" id="loadingOverlay">
+        <div class="load-text">PROCESANDO DATOS...</div>
+        <div class="load-bar-container">
+          <div class="load-bar-track">
+            <div class="load-bar-fill" id="loadBarFill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="result-idle" id="resultIdle">
+        <span class="idle-icon">◈</span>
+        INGRESE PUNTOS Y EJECUTE DIAGNÓSTICO<br>
+        <span style="color:#2a2a2a">▸▸ ESPERANDO INPUT ◂◂</span>
+      </div>
+
+      <div class="result-data" id="resultData">
+        <div class="data-row">
+          <div>
+            <div class="data-label">CALIFICACIÓN CALCULADA</div>
+            <div class="data-value" id="gradeDisplay">—</div>
+          </div>
+          <div style="text-align:right">
+            <div class="data-label">PUNTOS INGRESADOS</div>
+            <div class="points-readout" id="pointsDisplay">— / 100</div>
+            <div style="height:6px"></div>
+            <div class="data-label">PERCENTIL</div>
+            <div class="points-readout" id="percentDisplay">—%</div>
+          </div>
+        </div>
+
+        <div class="progress-bar-wrap">
+          <div class="progress-label">INDICADOR DE RENDIMIENTO</div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+
+        <div style="margin-top:10px">
+          <div id="statusBadge" class="status-badge apt">
+            <div class="status-dot apt" id="statusDot"></div>
+            <span id="statusText">ESTADO: APTO / BERSERKER</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-strip">
+      <div class="sys-log" id="sysLog">
+        &gt; SISTEMA LISTO...<br>
+        &gt; AGUARDANDO OPERACIÓN
+      </div>
+      <div class="ver-badge">IDO-OS // v2.37</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const months = ['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'];
+  const now = new Date();
+  document.getElementById('sysDate').textContent =
+    now.getDate() + '-' + months[now.getMonth()] + '-' + now.getFullYear();
+
+  function setPoints(v) {
+    document.getElementById('pointsInput').value = v;
+    document.getElementById('pointsInput').focus();
+  }
+
+  function addLog(msg) {
+    const log = document.getElementById('sysLog');
+    const lines = log.innerHTML.split('<br>');
+    lines.push('&gt; ' + msg);
+    if (lines.length > 3) lines.shift();
+    log.innerHTML = lines.join('<br>');
+  }
+
+  let glitchInterval = setInterval(() => {
+    const title = document.getElementById('mainTitle');
+    title.classList.add('glitch');
+    setTimeout(() => title.classList.remove('glitch'), 200);
+  }, 4500 + Math.random() * 3000);
+
+  function animateLoadBar(callback) {
+    const overlay = document.getElementById('loadingOverlay');
+    const fill = document.getElementById('loadBarFill');
+    overlay.classList.add('active');
+    fill.style.width = '0%';
+    let progress = 0;
+    const steps = [0, 15, 35, 55, 70, 85, 92, 100];
+    let i = 0;
+    const tick = setInterval(() => {
+      if (i < steps.length) {
+        fill.style.width = steps[i] + '%';
+        i++;
+      } else {
+        clearInterval(tick);
+        setTimeout(() => {
+          overlay.classList.remove('active');
+          callback();
+        }, 120);
+      }
+    }, 55);
+  }
+
+  function calculate() {
+    const raw = document.getElementById('pointsInput').value;
+    const points = parseFloat(raw);
+
+    if (raw === '' || isNaN(points)) {
+      addLog('ERROR: VALOR NO VÁLIDO — INGRESE UN NÚMERO');
+      document.getElementById('pointsInput').focus();
+      return;
+    }
+    if (points < 0 || points > 100) {
+      addLog('ERROR: RANGO INVÁLIDO [0-100]');
+      return;
+    }
+
+    addLog('RECIBIENDO DATOS: ' + points.toFixed(0) + ' PTS');
+
+    animateLoadBar(() => {
+      let grade;
+      if (points < 60) {
+        grade = 1.0 + (points / 60) * 3.0;
+      } else {
+        grade = 4.0 + ((points - 60) / 40) * 3.0;
+      }
+      grade = Math.round(grade * 10) / 10;
+
+      const gradeEl = document.getElementById('gradeDisplay');
+      const idleEl = document.getElementById('resultIdle');
+      const dataEl = document.getElementById('resultData');
+      const statusBadge = document.getElementById('statusBadge');
+      const statusDot = document.getElementById('statusDot');
+      const statusText = document.getElementById('statusText');
+      const progressFill = document.getElementById('progressFill');
+
+      idleEl.classList.add('hidden');
+      dataEl.classList.add('visible');
+
+      gradeEl.textContent = '—';
+      gradeEl.classList.add('loading');
+
+      let displayGrade = 1.0;
+      const targetGrade = grade;
+      const increment = (targetGrade - 1.0) / 20;
+      let step = 0;
+      const anim = setInterval(() => {
+        step++;
+        displayGrade = Math.min(1.0 + increment * step, targetGrade);
+        gradeEl.textContent = displayGrade.toFixed(1);
+        if (displayGrade >= targetGrade) {
+          gradeEl.textContent = targetGrade.toFixed(1);
+          gradeEl.classList.remove('loading');
+          clearInterval(anim);
+        }
+      }, 35);
+
+      document.getElementById('pointsDisplay').textContent = points.toFixed(0) + ' / 100';
+      document.getElementById('percentDisplay').textContent = points.toFixed(0) + '%';
+
+      const pct = (points / 100) * 100;
+      progressFill.style.width = '0%';
+      setTimeout(() => {
+        progressFill.style.width = pct + '%';
+      }, 50);
+
+      if (grade >= 4.0) {
+        statusBadge.className = 'status-badge apt';
+        statusDot.className = 'status-dot apt';
+        statusText.textContent = 'ESTADO: APTO / BERSERKER';
+        gradeEl.style.color = '#dabe2e';
+        progressFill.className = 'progress-fill';
+        addLog('ANÁLISIS COMPLETO — SUJETO APTO [' + grade.toFixed(1) + ']');
+      } else {
+        statusBadge.className = 'status-badge scrap';
+        statusDot.className = 'status-dot scrap';
+        statusText.textContent = 'ESTADO: DESECHADO / SCRAP';
+        gradeEl.style.color = '#ff4444';
+        progressFill.className = 'progress-fill danger';
+        addLog('ANÁLISIS COMPLETO — SUJETO RECHAZADO [' + grade.toFixed(1) + ']');
+      }
+    });
+  }
+
+  document.getElementById('pointsInput').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') calculate();
+  });
+
+  document.getElementById('pointsInput').addEventListener('input', function() {
+    let v = parseFloat(this.value);
+    if (!isNaN(v)) {
+      if (v > 100) this.value = 100;
+      if (v < 0) this.value = 0;
+    }
+  });
+</script>
